@@ -20,7 +20,6 @@ in {
 
   aria-conf = pkgs.callPackage ./pkgs/aria-conf {};
   creamlinux = pkgs.callPackage ./pkgs/creamlinux {};
-  example-package = pkgs.callPackage ./pkgs/example-package {};
   inherit huma-rime;
   learnharness = pkgs.callPackage ./pkgs/learnharness {};
   rime-data-tiger = pkgs.callPackage ./pkgs/rime-data-tiger {inherit huma-rime;};
