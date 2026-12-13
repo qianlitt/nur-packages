@@ -14,12 +14,14 @@
       systems = nixpkgs.lib.systems.flakeExposed;
 
       perSystem = {system, ...}: let
-        nurPackages = import ./default.nix {
-          pkgs = import nixpkgs {inherit system;};
-        };
+        pkgs = import nixpkgs {inherit system;};
+        nurPackages = import ./default.nix {inherit pkgs;};
       in {
         legacyPackages = nurPackages;
-        packages = nixpkgs.lib.filterAttrs (_: nixpkgs.lib.isDerivation) nurPackages;
+        packages = nixpkgs.lib.filterAttrs (_: package:
+          nixpkgs.lib.isDerivation package
+          && nixpkgs.lib.meta.availableOn pkgs.stdenv.hostPlatform package)
+        nurPackages;
       };
 
       flake = {
