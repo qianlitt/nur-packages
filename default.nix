@@ -23,7 +23,6 @@ in {
   inherit huma-rime;
   learnharness = pkgs.callPackage ./pkgs/learnharness {};
   rime-data-tiger = pkgs.callPackage ./pkgs/rime-data-tiger {inherit huma-rime;};
-  rose-pine-cursor = pkgs.callPackage ./pkgs/rose-pine-cursor {};
   ww-manager = pkgs.callPackage ./pkgs/ww-manager {};
   # some-qt5-package = pkgs.libsForQt5.callPackage ./pkgs/some-qt5-package { };
   # ...
