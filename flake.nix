@@ -14,7 +14,12 @@
       systems = nixpkgs.lib.systems.flakeExposed;
 
       perSystem = {system, ...}: let
-        pkgs = import nixpkgs {inherit system;};
+        pkgs = import nixpkgs {
+          inherit system;
+          # Keep direct builds available for the Rime data with unconfirmed redistribution terms.
+          config.allowUnfreePredicate = package:
+            builtins.elem (nixpkgs.lib.getName package) ["huma-rime" "huma-rime-rime-data"];
+        };
         nurPackages = import ./default.nix {inherit pkgs;};
       in {
         legacyPackages = nurPackages;
