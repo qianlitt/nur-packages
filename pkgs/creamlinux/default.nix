@@ -1,88 +1,97 @@
 # Adapted from the upstream Nix expression, distributed under the MIT license.
 {
-  cargo-tauri,
-  writeShellScriptBin,
-  stdenv,
-  patchelf,
-  rustPlatform,
-  fetchNpmDeps,
-  fetchFromGitHub,
-  nodejs,
-  npmHooks,
-  pkg-config,
   lib,
-  wrapGAppsHook4,
-  glib-networking,
-  openssl,
-  webkitgtk_4_1,
+  rustPackages,
+  rustPackages_1_100 ? rustPackages,
+  fetchFromGitHub,
+  pkg-config,
+  aws-lc,
+  fontconfig,
+  freetype,
+  expat,
+  zlib,
+  libxkbcommon,
+  libx11,
+  libxcb,
+  wayland,
+  vulkan-loader,
+  libGL,
 }: let
-  cargoRoot = "src-tauri";
-  src = fetchFromGitHub {
-    owner = "Novattz";
-    repo = "creamlinux-installer";
-    tag = "v1.8.0";
-    hash = "sha256-78NexMKBlJltCGb1qDK4B2kYNMdVAWNxgSUDnNjOJhM=";
+  # GPUI uses std::mem::DropGuard, stabilized in Rust 1.100.
+  rustPlatform =
+    (
+      if lib.versionAtLeast rustPackages.rustc.version "1.100"
+      then rustPackages
+      else rustPackages_1_100
+    ).rustPlatform;
+
+  # Keep this revision in sync with packaging/piece-native.rev.
+  pieceNative = fetchFromGitHub {
+    owner = "smol-org";
+    repo = "piece-native";
+    rev = "37809d8fdc976a0067aa3eac77961e5b3db86eb0";
+    hash = "sha256-cfmkkbo4uZCR2C2tcNPQ4dWWeawE/xdVcV80rD58rLU=";
   };
 
-  patchSassEmbedded = writeShellScriptBin "patch-sass-embedded" ''
-    NIX_LD="$(cat ${stdenv.cc}/nix-support/dynamic-linker)"
-    for dart_bin in node_modules/sass-embedded-linux-*/dart-sass/src/dart; do
-      if [ -f "$dart_bin" ]; then
-        ${patchelf}/bin/patchelf --set-interpreter "$NIX_LD" "$dart_bin"
-      fi
-    done
-  '';
+  # GPUI loads these libraries at runtime.
+  runtimeLibs = [
+    vulkan-loader
+    wayland
+    libGL
+    libxkbcommon
+    libx11
+    libxcb
+  ];
 in
-  rustPlatform.buildRustPackage {
+  rustPlatform.buildRustPackage (finalAttrs: {
     pname = "creamlinux-installer";
-    version = "1.8.0-unstable-2026-10-30";
-    inherit src;
+    version = "2.0.0";
 
-    # Keep this in sync with src-tauri/Cargo.lock from the pinned release.
-    cargoLock.lockFile = ./Cargo.lock;
-
-    npmDeps = fetchNpmDeps {
-      inherit src;
-      hash = "sha256-enRmKLvesMUvkhWis6igskpZtu3Xp6b26xNH2DAmXVw=";
+    src = fetchFromGitHub {
+      owner = "Novattz";
+      repo = "creamlinux-installer";
+      tag = "v${finalAttrs.version}";
+      hash = "sha256-dtp+APQrzWVfUW6FbcCjWGR5kcDpKsNiPTf+7klW1B4=";
     };
 
-    nativeBuildInputs =
-      [
-        cargo-tauri.hook
-        nodejs
-        npmHooks.npmConfigHook
-        pkg-config
-      ]
-      ++ lib.optionals stdenv.hostPlatform.isLinux [
-        wrapGAppsHook4
-      ];
+    cargoLock = {
+      lockFile = ./Cargo.lock;
+      outputHashes."gpui-0.3.0" = "sha256-4+J+AABVsrHPnFLHQGAZnw3zf0Nl33dleg3TVSKQMxc=";
+    };
 
-    buildInputs = lib.optionals stdenv.hostPlatform.isLinux [
-      glib-networking
-      openssl
-      webkitgtk_4_1
-    ];
-
-    inherit cargoRoot;
-
-    buildAndTestSubdir = cargoRoot;
-
+    # Use the public icon set and the sibling path expected by Cargo.
     postPatch = ''
-      substituteInPlace src-tauri/tauri.conf.json \
-        --replace-fail '"createUpdaterArtifacts": true' '"createUpdaterArtifacts": false'
+      mkdir -p ../placeholder
+      cp -r ${pieceNative} ../placeholder/piece-native
+      substituteInPlace Cargo.toml --replace-fail ', features = ["pro-icons"]' ""
     '';
 
-    preBuild = ''
-      ${patchSassEmbedded}/bin/patch-sass-embedded
+    nativeBuildInputs = [pkg-config];
+    buildInputs =
+      [
+        aws-lc
+        fontconfig
+        freetype
+        expat
+        zlib
+      ]
+      ++ runtimeLibs;
+
+    postInstall = ''
+      install -Dm644 packaging/dev.tickbase.creamlinux.desktop -t "$out/share/applications"
+      install -Dm644 packaging/creamlinux.png "$out/share/icons/hicolor/256x256/apps/creamlinux.png"
     '';
 
-    env.NO_STRIP = true;
+    postFixup = ''
+      patchelf --add-rpath ${lib.makeLibraryPath runtimeLibs} "$out/bin/creamlinux"
+    '';
 
     meta = {
       description = "Linux desktop installer for creamlinux";
       homepage = "https://github.com/Novattz/creamlinux-installer";
+      changelog = "https://github.com/Novattz/creamlinux-installer/releases/tag/v${finalAttrs.version}";
       license = lib.licenses.mit;
       mainProgram = "creamlinux";
       platforms = ["x86_64-linux"];
     };
-  }
+  })
