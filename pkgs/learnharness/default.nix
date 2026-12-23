@@ -15,60 +15,37 @@
   source-sans,
 }: let
   pname = "learnharness";
-  version = "0.7.0";
+  version = "0.9.3";
 
   sourceRoot = "${pname}-${version}";
 
   # Source archive.
   src = fetchurl {
     url = "https://github.com/amosblomqvist/learnharness/archive/refs/tags/v${version}.tar.gz";
-    hash = "sha256-1gTcjeu0L0jJa1VraRcAPaFTYaQcVjD1AVD7dobxRvI=";
+    hash = "sha256-pW7en5Ct5zrZwHB8N0JnWWr/OOdOhTV1ndsRsgxosPc=";
   };
 
   # Each Core Plugin has an independent package-lock.json.
   # Therefore, each plugin requires its own npm dependency cache.
-  pluginDeps = {
-    flashcards = fetchNpmDeps {
-      name = "${pname}-flashcards-npm-deps";
-      inherit src;
-      sourceRoot = "${sourceRoot}/plugins/flashcards";
-      hash = "sha256-AGjSn0TFK8jx3VpgAROg9fjhZ7gT6CKBD6vr+FbZJKE=";
-    };
-
-    coding-questions = fetchNpmDeps {
-      name = "${pname}-coding-questions-npm-deps";
-      inherit src;
-      sourceRoot = "${sourceRoot}/plugins/coding-questions";
-      hash = "sha256-qge3Z50q70bjCRgYAnSezG3Jx4y64wvJYepp7511hAM=";
-    };
-
-    drawing-pad = fetchNpmDeps {
-      name = "${pname}-drawing-pad-npm-deps";
-      inherit src;
-      sourceRoot = "${sourceRoot}/plugins/drawing-pad";
-      hash = "sha256-SbiwseLd9dhSBNDTbr9jfbr6zruoYH5pXUSb2I6roJY=";
-    };
-
-    rich-code-blocks = fetchNpmDeps {
-      name = "${pname}-rich-code-blocks-npm-deps";
-      inherit src;
-      sourceRoot = "${sourceRoot}/plugins/rich-code-blocks";
-      hash = "sha256-2wt84ICmHf7YywZzLQRVswMBg99OAp43nnt9tJZcupw=";
-    };
-
-    ui-showcase = fetchNpmDeps {
-      name = "${pname}-ui-showcase-npm-deps";
-      inherit src;
-      sourceRoot = "${sourceRoot}/plugins/ui-showcase";
-      hash = "sha256-1Y1dMZIsM/EmInSd5HOFojDNHLAqrhn68bdON5V4Czw=";
-    };
+  pluginDeps = lib.mapAttrs (name: hash:
+    fetchNpmDeps {
+      name = "${pname}-${name}-npm-deps";
+      inherit src hash;
+      sourceRoot = "${sourceRoot}/plugins/${name}";
+    }) {
+    flashcards = "sha256-AGjSn0TFK8jx3VpgAROg9fjhZ7gT6CKBD6vr+FbZJKE=";
+    coding-questions = "sha256-95Q9fjKMj4Whb2c17xOyFXgJc4rd/eYbA0ALEMHvr0E=";
+    drawing-pad = "sha256-q0w82niZmMYY21blDGJNpov0Lq+SNAwBQbbzlGIvMuM=";
+    rich-code-blocks = "sha256-gEwEhb25vbkUqsSOJKcgb5479wFNywDYa/gGDCtdCX8=";
+    session-notes = "sha256-W4oppYORePRse7WtIrqWjE17CpvBDW0CyoluqXjavso=";
+    ui-showcase = "sha256-5XamB3opQHjtcs5s52dYw2DDuxxugClZyJxrAQDCKnk=";
   };
 in
   buildNpmPackage {
     inherit pname version src sourceRoot;
 
     # Root package-lock.json.
-    npmDepsHash = "sha256-ink0rVziD1xk3dVq9ORWXIe03ISSlpDuBfXtzDBBNbA=";
+    npmDepsHash = "sha256-v5aAqfHuXEJKQApZJtFP59Z+5puOs1amR8IfL8pWGGQ=";
 
     nodejs = nodejs_24;
 
@@ -153,28 +130,7 @@ in
 
           echo "Preparing plugin: $name"
 
-          # Copy the independent npm dependency cache.
-          case "$name" in
-            flashcards)
-              cp -a ${pluginDeps.flashcards} "$cache"
-              ;;
-            coding-questions)
-              cp -a ${pluginDeps.coding-questions} "$cache"
-              ;;
-            drawing-pad)
-              cp -a ${pluginDeps.drawing-pad} "$cache"
-              ;;
-            rich-code-blocks)
-              cp -a ${pluginDeps.rich-code-blocks} "$cache"
-              ;;
-            ui-showcase)
-              cp -a ${pluginDeps.ui-showcase} "$cache"
-              ;;
-            *)
-              echo "Unknown plugin: $name" >&2
-              exit 1
-              ;;
-          esac
+          cp -a "$2" "$cache"
 
           # npm may update cache metadata during installation.
           chmod -R u+w "$cache"
@@ -206,11 +162,7 @@ in
             --no-fund
         }
 
-        preparePlugin flashcards
-        preparePlugin coding-questions
-        preparePlugin drawing-pad
-        preparePlugin rich-code-blocks
-        preparePlugin ui-showcase
+        ${lib.concatStringsSep "\n" (lib.mapAttrsToList (name: deps: "preparePlugin ${name} ${deps}") pluginDeps)}
       )
     '';
 
