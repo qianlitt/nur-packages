@@ -5,31 +5,28 @@
 }:
 python3.pkgs.buildPythonApplication {
   pname = "ww-manager";
-  version = "2026-10-27";
-  format = "pyproject";
+  version = "2026-12-22";
+  pyproject = true;
 
   src = fetchFromGitHub {
     owner = "timetetng";
     repo = "wutheringwaves-cli-manager";
-    rev = "ce94c2595377dcb0b2221422143e94578601b0e2";
-    hash = "sha256-7iM2rEmXpnmnYMzTOHPRn9Tp+oUBx1RXAg+CvLJh/vk=";
+    rev = "1a73734f806d7fed158c842ea32dffe211e62d22";
+    hash = "sha256-VyKj/pBbHcr652VG5cLWztXgngMSflkmw1K7aqiG8Ok=";
   };
 
-  # 依赖
-  nativeBuildInputs = with python3.pkgs; [
+  build-system = with python3.pkgs; [
     hatchling
   ];
 
-  propagatedBuildInputs = with python3.pkgs; [
+  dependencies = with python3.pkgs; [
     typer
-    certifi
     rich
     typing-extensions
-    requests
     prompt-toolkit
   ];
 
-  pythonImportsCheck = ["ww_manager"];
+  pythonImportsCheck = ["ww_manager.cli"];
 
   meta = with lib; {
     description = "《鸣潮》命令行 CLI 管理器";
