@@ -3,16 +3,16 @@
   python3,
   fetchFromGitHub,
 }:
-python3.pkgs.buildPythonApplication {
+python3.pkgs.buildPythonApplication (finalAttrs: {
   pname = "ww-manager";
-  version = "2026-12-22";
+  version = "2.5.7";
   pyproject = true;
 
   src = fetchFromGitHub {
     owner = "timetetng";
     repo = "wutheringwaves-cli-manager";
-    rev = "1a73734f806d7fed158c842ea32dffe211e62d22";
-    hash = "sha256-VyKj/pBbHcr652VG5cLWztXgngMSflkmw1K7aqiG8Ok=";
+    tag = "v${finalAttrs.version}";
+    hash = "sha256-qZW3dynxhGM2N7BjzoWQpl3n5qla3DLB5kegJCKQeFM=";
   };
 
   build-system = with python3.pkgs; [
@@ -34,4 +34,4 @@ python3.pkgs.buildPythonApplication {
     license = licenses.mit;
     mainProgram = "ww";
   };
-}
+})
