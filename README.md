@@ -3,7 +3,7 @@
 [![Build and populate cache](https://github.com/qianlitt/nur-packages/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/qianlitt/nur-packages/actions/workflows/build.yml)
 [![Cachix](https://img.shields.io/badge/Cachix-qianlitt-blue)](https://qianlitt.cachix.org)
 
-This is qianlitt's personal collection of Nix packages, available as a flake and through the [Nix User Repository (NUR)](https://github.com/nix-community/NUR).
+This is qianlitt's personal collection of Nix packages and overlays for use as a flake or with the [Nix User Repository (NUR)](https://github.com/nix-community/NUR).
 
 ## Packages
 
@@ -24,41 +24,82 @@ This is qianlitt's personal collection of Nix packages, available as a flake and
 
 ## Usage
 
+Replace `<package>` and `<overlay>` with names from the [Packages](#packages) and [Overlays](#overlays) tables. When using packages through NUR or enabling overlays, allow any unfree packages listed in the tables above.
+
 ### Command line
 
-With flakes enabled, run `ww-manager` directly to see its help output, or build it and run the local binary.
+With flakes enabled, build a package or run it if it provides an executable.
 
 ```sh
-nix run github:qianlitt/nur-packages#ww-manager -- --help
-
-nix build github:qianlitt/nur-packages#ww-manager
-./result/bin/ww --help
+nix build 'github:qianlitt/nur-packages#<package>'
+nix run 'github:qianlitt/nur-packages#<package>'
 ```
 
 ### NixOS and Home Manager
 
-Add this input at the top level of your `flake.nix`.
+Choose one of the two inputs below and add it to your `flake.nix`. Pass `inputs` to NixOS modules via `specialArgs`. For standalone Home Manager, use `extraSpecialArgs` and replace `environment.systemPackages` with `home.packages`.
+
+#### Option 1. Use this repository directly
 
 ```nix
-inputs.nur-packages.url = "github:qianlitt/nur-packages";
+inputs.nur-qianlitt = {
+  url = "github:qianlitt/nur-packages";
+  inputs.nixpkgs.follows = "nixpkgs"; # Optional. Reuse your flake's nixpkgs input.
+};
 ```
 
-If you pass `inputs` to NixOS modules via `specialArgs`, you can install `ww-manager` system-wide with this module.
+##### Packages
 
 ```nix
 { inputs, pkgs, ... }:
 let
-  packages = inputs.nur-packages.packages.${pkgs.stdenv.hostPlatform.system};
+  nurPackages = inputs.nur-qianlitt.packages.${pkgs.stdenv.hostPlatform.system};
 in {
-  environment.systemPackages = [ packages.ww-manager ];
+  environment.systemPackages = [ nurPackages."<package>" ];
 }
 ```
 
-For Home Manager, pass `inputs` via `extraSpecialArgs` and replace `environment.systemPackages` with `home.packages` in the example above.
+##### Overlays
 
-### NUR
+```nix
+{ inputs, ... }:
+{
+  nixpkgs.overlays = [ inputs.nur-qianlitt.overlays."<overlay>" ];
+}
+```
 
-If you use the NUR overlay and your NUR revision includes `qianlitt`, you can refer to the package as `pkgs.nur.repos.qianlitt.ww-manager`.
+#### Option 2. Use nix-community/NUR
+
+> [!WARNING]
+> This option will only work after [nix-community/NUR#1321](https://github.com/nix-community/NUR/pull/1321) is merged. Once it lands, make sure your flake pins a NUR revision that includes `qianlitt`.
+
+```nix
+inputs.nur = {
+  url = "github:nix-community/NUR";
+  inputs.nixpkgs.follows = "nixpkgs"; # Optional. Reuse your flake's nixpkgs input.
+};
+```
+
+##### Packages
+
+```nix
+{ inputs, pkgs, ... }:
+{
+  nixpkgs.overlays = [ inputs.nur.overlays.default ];
+  environment.systemPackages = [ pkgs.nur.repos.qianlitt."<package>" ];
+}
+```
+
+##### Overlays
+
+You can enable a named overlay without adding `inputs.nur.overlays.default`.
+
+```nix
+{ inputs, ... }:
+{
+  nixpkgs.overlays = [ inputs.nur.repos.qianlitt.overlays."<overlay>" ];
+}
+```
 
 ## Binary cache
 
