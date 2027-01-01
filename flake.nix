@@ -31,6 +31,7 @@
 
       flake = {
         nixosModules = import ./nixos-modules;
+        overlays = import ./overlays;
         # homeModules = import ./home-modules;
         # darwinModules = import ./darwin-modules;
         # flakeModules = import ./flake-modules;

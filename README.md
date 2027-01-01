@@ -16,6 +16,12 @@ This is qianlitt's personal collection of Nix packages, available as a flake and
 | [`rime-data-tiger`](./pkgs/rime-data-tiger/default.nix) | Huma files in `share/rime-data`. With NUR, allow both `huma-rime` and `huma-rime-rime-data`. |
 | [`ww-manager`](./pkgs/ww-manager/default.nix)           | Command-line manager for Wuthering Waves (`ww`)                                              |
 
+## Overlays
+
+| Overlay                                   | Description                                                                                                                                                                                                                        |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`fcitx5`](./overlays/fcitx5/default.nix) | Provides only the Rime Ice (雾凇拼音) and Huma (虎码) data for `fcitx5-rime`. Configure Rime’s `schema_list` yourself to enable the schemas you want. Allow both `huma-rime` and `huma-rime-rime-data` via `allowUnfreePredicate`. |
+
 ## Usage
 
 ### Command line
