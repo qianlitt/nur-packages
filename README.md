@@ -11,16 +11,15 @@ This is qianlitt's personal collection of Nix packages and overlays for use as a
 | ------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | [`aria-conf`](./pkgs/aria-conf/default.nix)             | Configuration files and scripts for aria2                                                    |
 | [`creamlinux`](./pkgs/creamlinux/default.nix)           | Desktop installer for CreamLinux, available only on `x86_64-linux`                           |
-| [`huma-rime`](./pkgs/huma-rime/default.nix)             | Huma (Tiger) Rime files. With NUR, allow `huma-rime` via `allowUnfreePredicate`.             |
 | [`learnharness`](./pkgs/learnharness/default.nix)       | LearnHarness learning app, available only on `x86_64-linux`                                  |
-| [`rime-data-tiger`](./pkgs/rime-data-tiger/default.nix) | Huma files in `share/rime-data`. With NUR, allow both `huma-rime` and `huma-rime-rime-data`. |
+| [`rime-data-tiger`](./pkgs/rime-data-tiger/default.nix) | Huma data in `share/rime-data`. With NUR, allow `rime-data-tiger` via `allowUnfreePredicate`. |
 | [`ww-manager`](./pkgs/ww-manager/default.nix)           | Command-line manager for Wuthering Waves (`ww`)                                              |
 
 ## Overlays
 
 | Overlay                                   | Description                                                                                                                                                                                                                        |
 | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`fcitx5`](./overlays/fcitx5/default.nix) | Provides only the Rime Ice (雾凇拼音) and Huma (虎码) data for `fcitx5-rime`. Configure Rime’s `schema_list` yourself to enable the schemas you want. Allow both `huma-rime` and `huma-rime-rime-data` via `allowUnfreePredicate`. |
+| [`fcitx5`](./overlays/fcitx5/default.nix) | Provides only the Rime Ice (雾凇拼音) and Huma (虎码) data for `fcitx5-rime`. Configure Rime’s `schema_list` yourself to enable the schemas you want. Allow `rime-data-tiger` via `allowUnfreePredicate`.                          |
 
 ## Usage
 

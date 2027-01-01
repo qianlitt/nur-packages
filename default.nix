@@ -6,9 +6,7 @@
 # Having pkgs default to <nixpkgs> is fine though, and it lets you use short
 # commands such as:
 #     nix-build -A mypackage
-{pkgs ? import <nixpkgs> {}}: let
-  huma-rime = pkgs.callPackage ./pkgs/huma-rime {};
-in {
+{pkgs ? import <nixpkgs> {}}: {
   # The `lib`, `overlays`, `nixosModules`, `homeModules`,
   # `darwinModules` and `flakeModules` names are special
   lib = import ./lib {inherit pkgs;}; # functions
@@ -20,9 +18,8 @@ in {
 
   aria-conf = pkgs.callPackage ./pkgs/aria-conf {};
   creamlinux = pkgs.callPackage ./pkgs/creamlinux {};
-  inherit huma-rime;
   learnharness = pkgs.callPackage ./pkgs/learnharness {};
-  rime-data-tiger = pkgs.callPackage ./pkgs/rime-data-tiger {inherit huma-rime;};
+  rime-data-tiger = pkgs.callPackage ./pkgs/rime-data-tiger {};
   ww-manager = pkgs.callPackage ./pkgs/ww-manager {};
   # some-qt5-package = pkgs.libsForQt5.callPackage ./pkgs/some-qt5-package { };
   # ...

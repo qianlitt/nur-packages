@@ -18,7 +18,7 @@
           inherit system;
           # Keep direct builds available for the Rime data with unconfirmed redistribution terms.
           config.allowUnfreePredicate = package:
-            builtins.elem (nixpkgs.lib.getName package) ["huma-rime" "huma-rime-rime-data"];
+            nixpkgs.lib.getName package == "rime-data-tiger";
         };
         nurPackages = import ./default.nix {inherit pkgs;};
       in {
